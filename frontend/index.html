@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cybersecurity SOC Threat Scanner</title>
+<style>
+  :root { --bg:#070b12; --card:#101724; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --red:#ef4444; --amber:#f59e0b; --green:#10b981; --cyan:#22d3ee; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding:2rem; line-height:1.5; }
+  .wrap { max-width:1220px; margin:0 auto; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:1.25rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:1.25rem; margin-bottom:1.25rem; }
+  textarea, input, button { width:100%; padding:0.55rem 0.75rem; border-radius:8px; border:1px solid #334155; background:#090e18; color:var(--text); margin-bottom:0.65rem; }
+  textarea { font-family:ui-monospace,Consolas,monospace; font-size:0.82rem; }
+  button { width:auto; background:#dc2626; border-color:#dc2626; font-weight:600; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-top:0.5rem; }
+  th, td { padding:0.5rem; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-size:0.74rem; text-transform:uppercase; }
+  .pill { padding:0.15rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:600; }
+  .CRITICAL { background:#7f1d1d; color:#fca5a5; }
+  .HIGH { background:#78350f; color:#fcd34d; }
+  .MEDIUM { background:#0f2942; color:#7dd3fc; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cybersecurity SOC Threat Scanner &amp; Audit Workbench</h1>
+  <p style="color:#94a3b8;margin-bottom:1.5rem;">SIEM Log Threat Detection (MITRE ATT&amp;CK) &bull; HTTP Security Headers &bull; Password Entropy Auditor</p>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem;margin-bottom:0.65rem;">1. Auth &amp; Web Access Log Threat Scanner</h2>
+    <textarea id="logsBox" rows="7"></textarea>
+    <button id="scanBtn">Scan Logs for Threats</button>
+    <div id="scanSummary" style="margin-top:0.75rem;"></div>
+    <table><thead><tr><th>Severity</th><th>MITRE</th><th>Threat Type</th><th>Source IP</th><th>Evidence</th></tr></thead><tbody id="alerts"></tbody></table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="font-size:1.05rem;margin-bottom:0.65rem;">2. HTTP Security Header Auditor</h2>
+      <textarea id="headersBox" rows="5">{"Strict-Transport-Security": "max-age=31536000", "X-Content-Type-Options": "nosniff"}</textarea>
+      <button id="headerBtn" style="background:#0284c7;border-color:#0284c7;">Audit Headers</button>
+      <div id="headerResult" style="margin-top:0.65rem;font-size:0.88rem;"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:1.05rem;margin-bottom:0.65rem;">3. Password Entropy Auditor</h2>
+      <input id="pwInput" type="text" value="Welcome1" placeholder="Enter sample policy test string..." />
+      <button id="pwBtn" style="background:#059669;border-color:#059669;">Check Entropy</button>
+      <div id="pwResult" style="margin-top:0.65rem;font-size:0.88rem;"></div>
+    </div>
+  </div>
+</div>
+<script>
+function renderScan(scan) {
+  document.getElementById("scanSummary").innerHTML =
+    `Scanned <strong>${scan.total_events_scanned}</strong> events &bull; Detected <strong>${scan.total_alerts}</strong> alerts`;
+  document.getElementById("alerts").innerHTML = scan.alerts.map(a => `
+    <tr>
+      <td><span class="pill ${a.severity}">${a.severity}</span></td>
+      <td><code>${a.mitre_attack}</code></td>
+      <td>${a.threat_type}</td>
+      <td><code>${a.src_ip}</code></td>
+      <td><code>${a.evidence}</code></td>
+    </tr>`).join("");
+}
+
+fetch("/api/sample-scan").then(r => r.json()).then(d => {
+  document.getElementById("logsBox").value = d.raw_logs;
+  renderScan(d.scan);
+});
+
+document.getElementById("scanBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/scan-logs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ raw_logs: document.getElementById("logsBox").value })
+  }).then(r => r.json());
+  renderScan(res);
+});
+
+document.getElementById("headerBtn").addEventListener("click", async () => {
+  const headers = JSON.parse(document.getElementById("headersBox").value);
+  const res = await fetch("/api/audit-headers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ headers })
+  }).then(r => r.json());
+  document.getElementById("headerResult").innerHTML =
+    `<strong>Grade ${res.grade} (${res.score}/100)</strong><br>Missing: ${res.missing.map(m => m.header).join(", ") || "None"}`;
+});
+
+document.getElementById("pwBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/audit-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: document.getElementById("pwInput").value })
+  }).then(r => r.json());
+  document.getElementById("pwResult").innerHTML =
+    `<strong>${res.rating}</strong> (${res.entropy_bits} bits)<br>${res.warnings.join(" &bull; ") || "Meets complexity policy"}`;
+});
+</script>
+</body>
+</html>

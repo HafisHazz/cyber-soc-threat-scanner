@@ -1,0 +1,11 @@
+2026-12-14T09:01:12Z src_ip=203.0.113.45 event=SSH_AUTH_FAILED user=root status=401 path=/ssh
+2026-12-14T09:01:15Z src_ip=203.0.113.45 event=SSH_AUTH_FAILED user=admin status=401 path=/ssh
+2026-12-14T09:01:19Z src_ip=203.0.113.45 event=SSH_AUTH_FAILED user=ubuntu status=401 path=/ssh
+2026-12-14T09:01:22Z src_ip=203.0.113.45 event=SSH_AUTH_FAILED user=oracle status=401 path=/ssh
+2026-12-14T09:01:25Z src_ip=203.0.113.45 event=SSH_AUTH_FAILED user=postgres status=401 path=/ssh
+2026-12-14T09:03:40Z src_ip=198.51.100.77 event=HTTP_REQUEST user=- status=403 path=/products?id=1%20UNION%20SELECT%20username,password%20FROM%20users
+2026-12-14T09:04:02Z src_ip=198.51.100.77 event=HTTP_REQUEST user=- status=400 path=/search?q=<script>alert(document.cookie)</script>
+2026-12-14T09:05:18Z src_ip=192.0.2.88 event=HTTP_REQUEST user=- status=404 path=/download?file=../../../../etc/passwd
+2026-12-14T09:07:10Z src_ip=10.20.1.15 event=WEB_LOGIN_OK user=h.mohamed status=200 path=/dashboard
+2026-12-14T09:08:44Z src_ip=192.0.2.88 event=HTTP_REQUEST user=- status=404 path=/wp-login.php
+2026-12-14T09:08:45Z src_ip=192.0.2.88 event=HTTP_REQUEST user=- status=404 path=/.env
